@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import axios from "axios";
-import ReactMarkdown from "react-markdown"; // <-- Import added
+import ReactMarkdown from "react-markdown";
 
 type Message = {
   id: string;
@@ -18,9 +18,13 @@ export default function AISidebar() {
   const [isLoading, setIsLoading] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   
+  // NEW: State for the audio player
+  const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
+  
   const [chatHistory, setChatHistory] = useState<Message[]>([]);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
+  // Initialize and load chat
   useEffect(() => {
     setIsMounted(true);
     const savedChat = localStorage.getItem("archerChatHistory");
@@ -37,20 +41,75 @@ export default function AISidebar() {
         }
       ]);
     }
+
+    // Cleanup: Stop audio when component unmounts
+    return () => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    };
   }, []);
 
+  // Save chat on change
   useEffect(() => {
     if (isMounted) {
       localStorage.setItem("archerChatHistory", JSON.stringify(chatHistory));
     }
   }, [chatHistory, isMounted]);
 
+  // Scroll to bottom
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory, isOpen]);
 
+  // NEW: Stop audio if user closes the sidebar
+  useEffect(() => {
+    if (!isOpen && typeof window !== "undefined" && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      setPlayingMessageId(null);
+    }
+  }, [isOpen]);
+
+  // --- NEW: Text-to-Speech Function ---
+  const handleSpeak = (text: string, messageId: string) => {
+    if (typeof window === "undefined" || !window.speechSynthesis) {
+      alert("Your browser does not support text-to-speech.");
+      return;
+    }
+
+    // If clicking the speaker on the currently playing message, stop it
+    if (playingMessageId === messageId) {
+      window.speechSynthesis.cancel();
+      setPlayingMessageId(null);
+      return;
+    }
+
+    // Cancel any ongoing speech before starting a new one
+    window.speechSynthesis.cancel();
+
+    // Clean markdown before speaking
+    const cleanText = text.replace(/([*#_`])/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.rate = 1.05; 
+    utterance.pitch = 1;
+
+    utterance.onend = () => {
+      setPlayingMessageId(null);
+    };
+
+    setPlayingMessageId(messageId);
+    window.speechSynthesis.speak(utterance);
+  };
+
   const handleSendMessage = async () => {
     if (!inputValue.trim() || isLoading) return;
+
+    // Stop audio when a new message is sent
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      setPlayingMessageId(null);
+    }
 
     const newUserMessage: Message = {
       id: Date.now().toString(),
@@ -100,6 +159,12 @@ export default function AISidebar() {
 
   const clearChat = () => {
     if (window.confirm("Are you sure you want to clear the chat history?")) {
+      // Stop audio on clear
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        setPlayingMessageId(null);
+      }
+
       const resetMessage = [{
         id: Date.now().toString(),
         role: "ai",
@@ -134,7 +199,6 @@ export default function AISidebar() {
         />
       )}
 
-      {/* SIDEBAR WIDTH CHANGED HERE: w-[500px] instead of w-[400px] */}
       <aside
         className={`fixed right-0 top-0 h-full w-full sm:w-[500px] z-[80] bg-slate-900/90 backdrop-blur-2xl shadow-2xl shadow-blue-900/10 flex flex-col p-6 border-l border-outline-variant/10 transition-transform duration-500 ease-in-out ${
           isOpen ? "translate-x-0" : "translate-x-full"
@@ -170,7 +234,6 @@ export default function AISidebar() {
         <div className="flex-1 overflow-y-auto space-y-6 px-2 scrollbar-hide">
           {chatHistory.map((message) => (
             <div key={message.id} className={`flex flex-col ${message.role === "user" ? "items-end" : "items-start"}`}>
-              {/* MAX WIDTH INCREASED to 90% to fit the wider sidebar better */}
               <div
                 className={`p-4 max-w-[90%] border ${
                   message.role === "user"
@@ -178,13 +241,12 @@ export default function AISidebar() {
                     : "bg-blue-500/10 rounded-2xl rounded-tl-none border-blue-400/20"
                 }`}
               >
-                {/* MARKDOWN RENDERER ADDED HERE */}
                 {message.role === "user" ? (
-                  <p className="text-sm text-on-surface leading-relaxed whitespace-pre-wrap">
+                  <p className="text-base text-on-surface leading-relaxed whitespace-pre-wrap">
                     {message.text}
                   </p>
                 ) : (
-                  <div className="text-sm text-on-surface leading-relaxed">
+                  <div className="text-base text-on-surface leading-relaxed">
                     <ReactMarkdown
                       components={{
                         p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
@@ -198,9 +260,30 @@ export default function AISidebar() {
                   </div>
                 )}
               </div>
-              <span className="text-[10px] text-outline mt-1 px-2">
-                {message.role === "ai" ? "Archer • " : ""}{message.timestamp}
-              </span>
+              
+              {/* NEW: Updated Timestamp and Audio Button Area */}
+              <div className="flex items-center gap-3 mt-1 px-2">
+                <span className="text-[10px] text-outline">
+                  {message.role === "ai" ? "Archer • " : ""}{message.timestamp}
+                </span>
+                
+                {message.role === "ai" && (
+                  <button 
+                    onClick={() => handleSpeak(message.text, message.id)}
+                    className={`flex items-center gap-1 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded transition-colors ${
+                      playingMessageId === message.id 
+                        ? "bg-blue-500/20 text-blue-400" 
+                        : "text-on-surface-variant hover:text-blue-400 hover:bg-surface-container-highest"
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[12px]">
+                      {playingMessageId === message.id ? "stop_circle" : "volume_up"}
+                    </span>
+                    {playingMessageId === message.id ? "Stop" : "Listen"}
+                  </button>
+                )}
+              </div>
+
             </div>
           ))}
 
