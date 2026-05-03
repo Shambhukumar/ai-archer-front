@@ -18,7 +18,7 @@ export default function AISidebar() {
   const [isLoading, setIsLoading] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   
-  // NEW: State for the audio player
+  // State for the audio player
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   
   const [chatHistory, setChatHistory] = useState<Message[]>([]);
@@ -62,7 +62,7 @@ export default function AISidebar() {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory, isOpen]);
 
-  // NEW: Stop audio if user closes the sidebar
+  // Stop audio if user closes the sidebar
   useEffect(() => {
     if (!isOpen && typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
@@ -70,7 +70,7 @@ export default function AISidebar() {
     }
   }, [isOpen]);
 
-  // --- NEW: Text-to-Speech Function ---
+  // --- Text-to-Speech Function ---
   const handleSpeak = (text: string, messageId: string) => {
     if (typeof window === "undefined" || !window.speechSynthesis) {
       alert("Your browser does not support text-to-speech.");
@@ -181,15 +181,17 @@ export default function AISidebar() {
   return (
     <>
       {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="fixed bottom-8 right-8 z-[70] w-14 h-14 rounded-full bg-gradient-to-tr from-primary to-primary-container shadow-[0_0_20px_rgba(167,165,255,0.4)] flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 duration-300"
-          aria-label="Open AI Assistant"
-        >
-          <span className="material-symbols-outlined text-on-primary text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>
-            auto_awesome
-          </span>
-        </button>
+       <button
+  onClick={() => setIsOpen(true)}
+  // Changed to a soothing Indigo-to-Purple gradient with a softer shadow
+  className="fixed bottom-8 right-8 z-[70] w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 shadow-lg shadow-indigo-500/25 flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 duration-300"
+  aria-label="Open AI Assistant"
+>
+  {/* The white icon remains crisp and easy to read */}
+  <span className="material-symbols-outlined text-white text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>
+    auto_awesome
+  </span>
+</button>
       )}
 
       {isOpen && (
@@ -200,32 +202,36 @@ export default function AISidebar() {
       )}
 
       <aside
-        className={`fixed right-0 top-0 h-full w-full sm:w-[500px] z-[80] bg-slate-900/90 backdrop-blur-2xl shadow-2xl shadow-blue-900/10 flex flex-col p-6 border-l border-outline-variant/10 transition-transform duration-500 ease-in-out ${
+        /* Changed from bg-slate-900/90 to bg-surface-container/95 */
+        className={`fixed right-0 top-0 h-full w-full sm:w-[500px] z-[80] bg-surface-container-high  shadow-2xl shadow-primary/10 flex flex-col p-6 border-l border-outline-variant/30 transition-transform duration-500 ease-in-out ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined text-blue-400">
+            {/* Changed from text-blue-400 to text-primary */}
+            <span className="material-symbols-outlined text-primary transition-colors duration-300">
               auto_awesome
             </span>
             <div>
-              <h3 className="font-headline text-lg text-on-surface">
+              <h3 className="font-headline text-lg text-on-surface transition-colors duration-300">
                 Archer Intelligence
               </h3>
-              <p className="text-[10px] text-blue-400/70 font-label uppercase tracking-widest">
+              {/* Changed from text-blue-400/70 to text-primary/80 */}
+              <p className="text-[10px] text-primary/80 font-label uppercase tracking-widest transition-colors duration-300">
                 Premium Curator
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={clearChat} className="p-2 hover:bg-slate-800/40 rounded-lg text-red-400/70 hover:text-red-400 transition-colors cursor-pointer" title="Clear Chat History">
+            {/* Changed hover bg and text to use surface-variant and error variables */}
+            <button onClick={clearChat} className="p-2 hover:bg-surface-variant rounded-lg text-error/80 hover:text-error transition-colors cursor-pointer" title="Clear Chat History">
               <span className="material-symbols-outlined text-[20px]">delete</span>
             </button>
-            <Link href="/ai" className="p-2 hover:bg-slate-800/40 rounded-lg text-on-surface-variant transition-colors" title="Full Screen View">
+            <Link href="/ai" className="p-2 hover:bg-surface-variant rounded-lg text-on-surface-variant hover:text-on-surface transition-colors" title="Full Screen View">
               <span className="material-symbols-outlined text-[20px]">open_in_full</span>
             </Link>
-            <button onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-800/40 rounded-lg text-on-surface-variant cursor-pointer transition-colors" aria-label="Close sidebar">
+            <button onClick={() => setIsOpen(false)} className="p-2 hover:bg-surface-variant rounded-lg text-on-surface-variant hover:text-on-surface cursor-pointer transition-colors" aria-label="Close sidebar">
               <span className="material-symbols-outlined text-[20px]">close</span>
             </button>
           </div>
@@ -235,22 +241,24 @@ export default function AISidebar() {
           {chatHistory.map((message) => (
             <div key={message.id} className={`flex flex-col ${message.role === "user" ? "items-end" : "items-start"}`}>
               <div
-                className={`p-4 max-w-[90%] border ${
+                className={`p-4 max-w-[90%] border transition-colors duration-300 ${
                   message.role === "user"
-                    ? "bg-surface-container-highest rounded-2xl rounded-tr-none border-outline-variant/10"
-                    : "bg-blue-500/10 rounded-2xl rounded-tl-none border-blue-400/20"
+                    ? "bg-surface-container-highest rounded-2xl rounded-tr-none border-outline-variant/20"
+                    // Changed from bg-blue-500/10 border-blue-400/20 to primary/10
+                    : "bg-primary/10 rounded-2xl rounded-tl-none border-primary/20"
                 }`}
               >
                 {message.role === "user" ? (
-                  <p className="text-base text-on-surface leading-relaxed whitespace-pre-wrap">
+                  <p className="text-base text-on-surface leading-relaxed whitespace-pre-wrap transition-colors duration-300">
                     {message.text}
                   </p>
                 ) : (
-                  <div className="text-base text-on-surface leading-relaxed">
+                  <div className="text-base text-on-surface leading-relaxed transition-colors duration-300">
                     <ReactMarkdown
                       components={{
                         p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
-                        strong: ({ children }) => <strong className="font-semibold text-blue-300">{children}</strong>,
+                        // Changed from text-blue-300 to text-primary
+                        strong: ({ children }) => <strong className="font-semibold text-primary">{children}</strong>,
                         ul: ({ children }) => <ul className="list-disc pl-5 mb-3 space-y-1">{children}</ul>,
                         li: ({ children }) => <li>{children}</li>,
                       }}
@@ -261,19 +269,20 @@ export default function AISidebar() {
                 )}
               </div>
               
-              {/* NEW: Updated Timestamp and Audio Button Area */}
+              {/* Timestamp and Audio Button Area */}
               <div className="flex items-center gap-3 mt-1 px-2">
-                <span className="text-[10px] text-outline">
+                <span className="text-[10px] text-outline transition-colors duration-300">
                   {message.role === "ai" ? "Archer • " : ""}{message.timestamp}
                 </span>
                 
                 {message.role === "ai" && (
                   <button 
                     onClick={() => handleSpeak(message.text, message.id)}
-                    className={`flex items-center gap-1 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded transition-colors ${
+                    className={`flex items-center gap-1 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded transition-colors duration-300 ${
                       playingMessageId === message.id 
-                        ? "bg-blue-500/20 text-blue-400" 
-                        : "text-on-surface-variant hover:text-blue-400 hover:bg-surface-container-highest"
+                        // Changed from bg-blue-500/20 text-blue-400 to primary theme
+                        ? "bg-primary/20 text-primary font-bold" 
+                        : "text-on-surface-variant hover:text-primary hover:bg-surface-variant"
                     }`}
                   >
                     <span className="material-symbols-outlined text-[12px]">
@@ -289,8 +298,9 @@ export default function AISidebar() {
 
           {isLoading && (
             <div className="flex flex-col items-start">
-              <div className="bg-blue-500/10 p-4 rounded-2xl rounded-tl-none max-w-[85%] border border-blue-400/20">
-                <span className="text-sm text-blue-400 animate-pulse">Thinking...</span>
+              {/* Changed from bg-blue-500/10 border-blue-400/20 to primary theme */}
+              <div className="bg-primary/10 p-4 rounded-2xl rounded-tl-none max-w-[85%] border border-primary/20 transition-colors duration-300">
+                <span className="text-sm text-primary animate-pulse font-medium">Thinking...</span>
               </div>
             </div>
           )}
@@ -298,23 +308,25 @@ export default function AISidebar() {
           <div ref={chatEndRef} />
 
           <div className="pt-4 flex flex-wrap gap-2">
-            <button onClick={() => setInputValue("Give me today's Top Headlines.")} className="text-[11px] px-3 py-1.5 bg-surface-container-low border border-outline-variant/10 rounded-full text-on-surface-variant hover:border-blue-400/50 hover:text-blue-400 transition-all cursor-pointer">
+            {/* Changed from hover:border-blue-400/50 hover:text-blue-400 to hover:border-primary hover:text-primary */}
+            <button onClick={() => setInputValue("Give me today's Top Headlines.")} className="text-[11px] px-3 py-1.5 bg-surface-container-low border border-outline-variant/30 rounded-full text-on-surface-variant hover:border-primary hover:text-primary transition-all cursor-pointer">
               Top Headlines
             </button>
-            <button onClick={() => setInputValue("What is the biggest business news right now?")} className="text-[11px] px-3 py-1.5 bg-surface-container-low border border-outline-variant/10 rounded-full text-on-surface-variant hover:border-blue-400/50 hover:text-blue-400 transition-all cursor-pointer">
+            <button onClick={() => setInputValue("What is the biggest business news right now?")} className="text-[11px] px-3 py-1.5 bg-surface-container-low border border-outline-variant/30 rounded-full text-on-surface-variant hover:border-primary hover:text-primary transition-all cursor-pointer">
               Business Briefing
             </button>
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-outline-variant/10 flex-shrink-0">
+        <div className="mt-8 pt-6 border-t border-outline-variant/20 flex-shrink-0 transition-colors duration-300">
           <div className="relative">
             <textarea
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isLoading}
-              className="w-full bg-surface-container-lowest border border-outline-variant/15 rounded-xl px-4 py-4 pr-12 text-sm text-on-surface focus:ring-1 focus:ring-primary focus:border-primary transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+              /* Text area explicitly using theme variables */
+              className="w-full bg-surface-container-lowest border border-outline-variant/30 rounded-xl px-4 py-4 pr-12 text-sm text-on-surface placeholder:text-on-surface-variant focus:ring-1 focus:ring-primary focus:border-primary transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed"
               placeholder={isLoading ? "Please wait..." : "Ask AI about these briefings..."}
               rows={1}
             />
@@ -328,7 +340,7 @@ export default function AISidebar() {
               </span>
             </button>
           </div>
-          <p className="text-[10px] text-center text-outline mt-4 italic">
+          <p className="text-[10px] text-center text-outline mt-4 italic transition-colors duration-300">
             Archer Intelligence uses the latest fetched data. Verify critical info.
           </p>
         </div>

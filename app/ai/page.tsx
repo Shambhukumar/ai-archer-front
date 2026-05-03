@@ -195,7 +195,7 @@ export default function AIPage() {
                           <ReactMarkdown
                             components={{
                               p: ({ children }) => <p className="mb-4 last:mb-0 leading-relaxed text-on-surface/90">{children}</p>,
-                              strong: ({ children }) => <strong className="font-semibold text-blue-400">{children}</strong>,
+                              strong: ({ children }) => <strong className="font-semibold text-blue-500">{children}</strong>,
                               ul: ({ children }) => <ul className="list-disc pl-5 mb-4 space-y-2 text-on-surface/90">{children}</ul>,
                               li: ({ children }) => <li>{children}</li>,
                             }}
@@ -260,13 +260,17 @@ export default function AIPage() {
                   placeholder={isLoading ? "Please wait..." : "Ask Archer anything..."}
                 />
                 <div className="absolute right-2 flex gap-1">
-                  <button 
-                    disabled={isLoading || !inputValue.trim()}
-                    onClick={handleSendMessage}
-                    className="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-primary-container flex items-center justify-center text-on-primary shadow-lg shadow-primary/20 hover:brightness-110 transition-all disabled:opacity-30 disabled:hover:brightness-100 cursor-pointer"
-                  >
-                    <span className="material-symbols-outlined text-sm">send</span>
-                  </button>
+                <button 
+                  disabled={isLoading || !inputValue.trim()}
+                  onClick={handleSendMessage}
+                  // Replaced 'from-primary to-primary-container' with the static indigo-to-purple gradient
+                  // Replaced 'text-on-primary' with 'text-white'
+                  // Replaced 'shadow-primary/20' with 'shadow-indigo-500/25'
+                  className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 hover:brightness-110 transition-all disabled:opacity-30 disabled:hover:brightness-100 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-sm">send</span>
+                </button>
+
                 </div>
               </div>
             </div>

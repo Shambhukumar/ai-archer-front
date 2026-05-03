@@ -2,15 +2,145 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-inter: 'Inter', sans-serif;
-  --font-newsreader: 'Newsreader', serif;
+@layer base {
+  /* --- LIGHT MODE PALETTE (Default) --- */
+  :root {
+    /* Fonts */
+    --font-inter: 'Inter', sans-serif;
+    --font-newsreader: 'Newsreader', serif;
+
+    /* --- LIGHT MODE PALETTE (Softened) --- */
+    --background: #f4f5f8; /* Softened from blinding #fdfbff */
+    --on-background: #1c1d22;
+    --surface: #f4f5f8; /* Softened */
+    --on-surface: #1c1d22;
+    --surface-variant: #e3e5ec;
+    --on-surface-variant: #44464f;
+    
+    --surface-container-lowest: #fbfcfd; /* Was pure #ffffff */
+    --surface-container-low: #eff1f5;
+    --surface-container: #e9eaee;
+    --surface-container-high: #e3e4e9;
+    --surface-container-highest: #dde0e5;
+    --surface-bright: #f8f9fb;
+    --surface-dim: #dbdce2;
+    --surface-tint: #4e45e4;
+    
+    --primary: #4e45e4;
+    --on-primary: #ffffff;
+    --primary-container: #e0e0ff;
+    --on-primary-container: #08006b;
+    --primary-dim: #a7a5ff;
+    --primary-fixed: #e0e0ff;
+    --primary-fixed-dim: #c4c2ff;
+    --on-primary-fixed: #08006b;
+    --on-primary-fixed-variant: #352bca;
+
+    --secondary: #00677f;
+    --on-secondary: #ffffff;
+    --secondary-container: #b5ebff;
+    --on-secondary-container: #001f28;
+    --secondary-dim: #00cffc;
+    --secondary-fixed: #b5ebff;
+    --secondary-fixed-dim: #8ce1ff;
+    --on-secondary-fixed: #001f28;
+    --on-secondary-fixed-variant: #004d60;
+
+    --tertiary: #7000ff;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #eaddff;
+    --on-tertiary-container: #24005a;
+    --tertiary-dim: #ac89ff;
+    --tertiary-fixed: #eaddff;
+    --tertiary-fixed-dim: #d1bcff;
+    --on-tertiary-fixed: #24005a;
+    --on-tertiary-fixed-variant: #5400c4;
+
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #410002;
+    --error-dim: #ff716c;
+
+    --outline: #7c7e87; /* Slightly softened */
+    --outline-variant: #cacbd3; /* Slightly softened */
+    
+    --inverse-surface: #2f3036;
+    --inverse-on-surface: #f1f0f7;
+    --inverse-primary: #a7a5ff;
+  }
+
+  /* --- DARK MODE PALETTE (System Preference Override) --- */
+  .dark {
+      --background: #090e19;
+      --on-background: #e7eafb;
+      --surface: #090e19;
+      --on-surface: #e7eafb;
+      --surface-variant: #1f2636;
+      --on-surface-variant: #a6abba;
+      --surface-container-lowest: #000000;
+      --surface-container-low: #0e131f;
+      --surface-container: #131927;
+      --surface-container-high: #191f2e;
+      --surface-container-highest: #1f2636;
+      --surface-bright: #242c3d;
+      --surface-dim: #090e19;
+      --surface-tint: #a7a5ff;
+
+      --primary: #a7a5ff;
+      --on-primary: #1c00a0;
+      --primary-container: #9795ff;
+      --on-primary-container: #14007e;
+      --primary-dim: #645efb;
+      --primary-fixed: #9795ff;
+      --primary-fixed-dim: #8885ff;
+      --on-primary-fixed: #000000;
+      --on-primary-fixed-variant: #1a0099;
+
+      --secondary: #00cffc;
+      --on-secondary: #004050;
+      --secondary-container: #00677f;
+      --on-secondary-container: #eef9ff;
+      --secondary-dim: #00c0ea;
+      --secondary-fixed: #80deff;
+      --secondary-fixed-dim: #37d4ff;
+      --on-secondary-fixed: #003a48;
+      --on-secondary-fixed-variant: #00586d;
+
+      --tertiary: #ac89ff;
+      --on-tertiary: #290067;
+      --tertiary-container: #7000ff;
+      --on-tertiary-container: #f8f1ff;
+      --tertiary-dim: #874cff;
+      --tertiary-fixed: #bda1ff;
+      --tertiary-fixed-dim: #b190ff;
+      --on-tertiary-fixed: #1f0052;
+      --on-tertiary-fixed-variant: #4700a7;
+
+      --error: #ff716c;
+      --on-error: #490006;
+      --error-container: #9f0519;
+      --on-error-container: #ffa8a3;
+      --error-dim: #d7383b;
+
+     --outline: #4d5466;           /* Was #717583 (Too bright) */
+    --outline-variant: #232a3b;   /* Was #434855 (Too stark) */
+      
+      --inverse-surface: #faf9ff;
+      --inverse-on-surface: #505562;
+      --inverse-primary: #4e45e4;
+    }
+  }
+
+*, ::before, ::after {
+  border-color: var(--outline-variant);
 }
 
 body {
-  background-color: #090e19;
-  color: #e7eafb;
+  background-color: var(--background);
+  color: var(--on-background);
   font-family: var(--font-inter), sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .material-symbols-outlined {
@@ -21,6 +151,7 @@ body {
   font-family: var(--font-newsreader), serif;
 }
 
+/* --- Scrollbar Utilities --- */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
@@ -29,6 +160,7 @@ body {
   scrollbar-width: none;
 }
 
+/* Custom Themed Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
@@ -36,12 +168,14 @@ body {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #434855;
+  background: var(--outline-variant);
   border-radius: 10px;
 }
 
+/* --- Components --- */
+/* Dynamic Glass Card */
 .glass-card {
-  background: rgba(31, 38, 54, 0.6);
+  background: color-mix(in srgb, var(--surface-variant) 60%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
